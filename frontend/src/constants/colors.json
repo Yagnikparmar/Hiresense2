@@ -1,0 +1,20 @@
+{
+  "primary": "#004080",
+  "primaryLight": "#0059b3",
+  "secondary": "#ff8800",
+  "accent": "#0066cc",
+  "background": "#f4f6f8",
+  "text": "#333333",
+  "navBg": "#00264d",
+  "navText": "#ffffff",
+  "cardBg": "#ffffff",
+  "border": "#d1d5db",
+  "error": "#e53e3e",
+  "success": "#38a169",
+  "warning": "#ecc94b",
+  "white": "#ffffff",
+  "gray100": "#f7fafc",
+  "gray200": "#edf2f7",
+  "gray300": "#e2e8f0",
+  "gray800": "#2d3748"
+}

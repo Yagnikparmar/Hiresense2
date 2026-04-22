@@ -1,0 +1,98 @@
+
+/* Dashboard.css */
+.admin-page {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .dashboard-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+}
+
+.dashboard-title {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.dashboard-subtitle {
+  color: #6b7280;
+}
+
+.dashboard-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card-primary {
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+}
+
+.card-secondary {
+  background-color: #10b981;
+  color: white;
+  border: none;
+}
+
+.card-accent {
+  background-color: #f59e0b;
+  color: white;
+  border: none;
+}
+
+.card-center {
+  text-align: center;
+}
+
+.card-number {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.card-label {
+  opacity: 0.8;
+}
+
+.chart-placeholder {
+  height: 256px;
+  background-color: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: #6b7280;
+}
+
+.recent-text {
+  color: #6b7280;
+}

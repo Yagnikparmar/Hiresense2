@@ -1,0 +1,86 @@
+/* PAGE LAYOUT */
+.admin-page {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.container {
+  max-width: 1200px;
+}
+
+/* spacing utility */
+.space-y-6 > * + * {
+  margin-top: 1.5rem;
+}
+
+/* HEADER */
+.users-header {
+  margin-bottom: 10px;
+}
+
+.title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.subtitle {
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+/* TABLE WRAPPER */
+.table-wrapper {
+  overflow-x: auto;
+}
+
+/* TABLE */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.muted {
+  color: #6b7280;
+}
+
+/* ROLE BADGE */
+.role-badge {
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* STATUS BADGE */
+.status-badge {
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  color: white;
+}
+
+.status-active {
+  background-color: #22c55e;
+}
+
+.status-blocked {
+  background-color: #ef4444;
+}
+
+/* utility */
+.p-0 {
+  padding: 0;
+}

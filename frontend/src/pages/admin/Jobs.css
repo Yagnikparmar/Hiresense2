@@ -1,0 +1,68 @@
+.admin-page {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* CONTAINER */
+.jobs-container {
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+/* HEADER */
+.jobs-header {
+  margin-bottom: 16px;
+}
+
+.jobs-title {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.jobs-subtitle {
+  color: #6b7280;
+}
+
+/* CARD */
+.jobs-card {
+  margin-bottom: 16px;
+}
+
+/* FORM GRID */
+.jobs-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .jobs-form-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* BUTTON */
+.jobs-btn {
+  margin-top: 8px;
+}
+
+/* TABLE */
+.jobs-table-wrapper {
+  padding: 0;
+}
+
+/* STATUS */
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: white;
+  font-size: 12px;
+}
+
+.bg-green {
+  background-color: #10b981;
+}
+
+.bg-gray {
+  background-color: #6b7280;
+}

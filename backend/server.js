@@ -1,0 +1,40 @@
+import dotenv from "dotenv";
+import express from "express";
+import cors from "cors";
+import connectDB from "./config/db.js";
+import initializeFirebaseAdmin from "./config/firebase.js";
+import routes from "./routes/index.js";
+
+dotenv.config();
+
+await connectDB();
+initializeFirebaseAdmin();
+
+const app = express();
+
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+  }),
+);
+
+app.use(express.json({ limit: "1mb" }));
+
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "OK", message: "HireSense API is running" });
+});
+
+app.use("/api", routes);s
+
+app.use((err, req, res, next) => {
+  const statusCode = err.statusCode || 500;
+  const message = err.message || "Internal server error";
+  res.status(statusCode).json({ success: false, message });
+});
+
+const PORT = Number(process.env.PORT) || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});

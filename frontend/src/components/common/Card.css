@@ -1,0 +1,37 @@
+.card {
+  background-color: var(--color-card-bg);
+  border-radius: var(--radius-lg, 0.5rem);
+  box-shadow: 0 4px 6px var(--color-card-shadow);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.card-hoverable {
+  cursor: pointer;
+}
+
+.card-hoverable:hover {
+  box-shadow: 0 10px 15px var(--color-card-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.card-content {
+  padding: 1.5rem;
+  flex-grow: 1;
+}
+
+.card-footer {
+  padding: 1.25rem 1.5rem;
+  background-color: var(--color-gray-100, #f7fafc);
+  border-top: 1px solid var(--color-border);
+}

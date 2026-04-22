@@ -1,0 +1,12 @@
+.text-muted {
+  color: #6b7280;
+}
+
+.admin-resumes {
+  /* p-6 equivalent */
+  padding: 24px;
+}
+
+.admin-table {
+  width: 100%;
+}
