@@ -1,41 +1,59 @@
-import React from 'react';
-import { useSelector } from 'react-redux';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import Button from '../../components/common/Button';
-import './Dashboard.css';
+import './Applications.css';
 
 const Applications = () => {
-  const { appliedJobs, jobsList } = useSelector((state) => state.jobs);
+  const [applications, setApplications] = useState([]);
+  const userApplications = applications.map((app) => ({
+    id: app._id,
+    title: app.job?.title || "Unknown Job",
+    company: app.job?.company || "Unknown Company",
+    date: new Date(app.createdAt).toLocaleDateString(),
+status: app.status?.toLowerCase() || "applied"
+  }));
 
-  const userApplications = appliedJobs.map((app) => {
-    const jobData = jobsList.find((job) => job.id === app.jobId) || {};
-    return {
-      ...app,
-      title: jobData.title || 'Unknown Job',
-      company: jobData.company || 'Unknown Company',
-      date: new Date().toLocaleDateString(),
-      status: app.status || 'Applied',
+  useEffect(() => {
+    const fetchApplications = async () => {
+      try {
+        const token = localStorage.getItem("token");
+
+        const res = await fetch("http://localhost:5000/api/dashboard/user", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json();
+        console.log("Applications API:", data);
+
+        if (data.success) {
+          setApplications(data.applications);
+        }
+
+      } catch (error) {
+        console.error(error);
+      }
     };
-  });
 
+    fetchApplications();
+  }, []);
+  
   const getStatusBadge = (status) => {
     switch (status) {
-      case 'Applied':
+      case 'applied':
         return <span className="status-badge bg-blue">Applied</span>;
-      case 'Under Review':
+      case 'reviewed':
         return <span className="status-badge bg-orange">Under Review</span>;
-      case 'Shortlisted':
-        return <span className="status-badge bg-green">Shortlisted</span>;
-      case 'Interview':
-        return <span className="status-badge bg-purple">Interview</span>;
-      case 'Rejected':
+      case 'selected':
+        return <span className="status-badge bg-green">Selected</span>;
+      case 'rejected':
         return <span className="status-badge bg-red">Rejected</span>;
       default:
         return <span className="status-badge bg-gray">Unknown</span>;
     }
   };
-
   return (
     <div className="dashboard-page container py-8">
       <div className="flex flex-col md:flex-row md:flex-between align-center mb-4">

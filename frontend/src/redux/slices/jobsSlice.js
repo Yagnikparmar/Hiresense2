@@ -23,18 +23,44 @@ export const applyForJob = createAsyncThunk(
   "jobs/applyForJob",
   async (jobId, { rejectWithValue }) => {
     try {
-      // In future: const response = await axios.post(`/api/jobs/${jobId}/apply`);
-      // return response.data;
+      const res = await fetch("http://localhost:5000/api/apply", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify({ jobId }),
+      });
 
-      // Simulate network delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      return { jobId, status: "Applied", success: true };
+      const data = await res.json();
+
+      if (!res.ok) {
+        return rejectWithValue(data.message);
+      }
+
+      return data.application; // 👈 IMPORTANT
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Failed to apply",
-      );
+      return rejectWithValue(error.message);
     }
-  },
+  }
+);
+
+export const fetchAppliedJobs = createAsyncThunk(
+  "jobs/fetchAppliedJobs",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await fetch("http://localhost:5000/api/applications/me", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+
+      const data = await res.json();
+      return data;
+    } catch (error) {
+      return rejectWithValue("Failed to fetch applied jobs");
+    }
+  }
 );
 
 const initialState = {
@@ -71,6 +97,9 @@ const jobsSlice = createSlice({
       .addCase(applyForJob.pending, (state) => {
         state.loading = true;
         state.error = null;
+      })
+      .addCase(fetchAppliedJobs.fulfilled, (state, action) => {
+        state.appliedJobs = action.payload;
       })
       .addCase(applyForJob.fulfilled, (state, action) => {
         state.loading = false;

@@ -93,6 +93,11 @@
   color: #6b7280;
 }
 
+.chart-container {
+  max-width: 600px;
+  margin: auto;
+}
+
 .recent-text {
   color: #6b7280;
 }

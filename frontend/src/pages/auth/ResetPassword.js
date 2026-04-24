@@ -39,7 +39,9 @@ const ResetPassword = () => {
       const res = await fetch('http://localhost:5000/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: formData.email }),
+        body: JSON.stringify({
+          email: formData.email,
+        })
       });
       const data = await res.json();
       
@@ -74,7 +76,10 @@ const ResetPassword = () => {
       const res = await fetch(`http://localhost:5000/api/auth/reset-password/${token}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: formData.password }),
+        body: JSON.stringify({
+          password: formData.password,
+          confirmPassword: formData.confirmPassword
+        })      
       });
       const data = await res.json();
       
@@ -214,4 +219,4 @@ const ResetPassword = () => {
   );
 };
 
-export default ResetPassword;
+  export default ResetPassword;

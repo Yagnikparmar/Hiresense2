@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import Button from '../../components/common/Button';
-import './Dashboard.css';
+import './UserDashboard.css';
 
 const Dashboard = () => {
   const { user } = useSelector((state) => state.auth);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchJobs, applyForJob } from "../../redux/slices/jobsSlice";
+import { fetchJobs, applyForJob, fetchAppliedJobs } from "../../redux/slices/jobsSlice";
 import { Card, CardHeader, CardContent } from "../../components/common/Card";
 import Button from "../../components/common/Button";
 
@@ -14,19 +14,30 @@ const JobDetail = () => {
   const [job, setJob] = useState(null);
 
   useEffect(() => {
+    dispatch(fetchAppliedJobs());
+  }, [dispatch]);
+
+  useEffect(() => {
     if (jobsList.length === 0) {
       dispatch(fetchJobs({}));
     } else {
       const foundJob = jobsList.find((j) => (j._id || j.id) === id);
-      setJob(foundJob);
+      if (foundJob) {
+        setJob(foundJob);
+      } else {
+        console.warn("Job not found");
+      }
     }
   }, [id, jobsList, dispatch]);
 
-  const handleApply = () => {
-    dispatch(applyForJob(id));
+  const handleApply = (e, jobId) => {
+    e.preventDefault();
+    dispatch(applyForJob(jobId));
   };
 
-  const isApplied = appliedJobs.some((app) => String(app.jobId) === String(id));
+  const isApplied = (jobId) => {
+    return appliedJobs.some((app) => app.job === jobId);
+  };
 
   if (loading || (!job && jobsList.length === 0)) {
     return (
@@ -78,7 +89,7 @@ const JobDetail = () => {
 
               <div className="mt-4 pt-4 border-t">
                 <h3 className="mb-2 text-lg">Job Description</h3>
-                <p className="text-muted" style={{ lineHeight: "1.8" }}>
+                <div className="text-muted" style={{ lineHeight: "1.8" }}>
                   Join our dynamic team at {job.company} as a {job.title}. In
                   this role, you will be responsible for building scalable
                   solutions and driving innovation. We are looking for
@@ -111,7 +122,7 @@ const JobDetail = () => {
                     </li>
                     <li>Excellent communication and teamwork abilities.</li>
                   </ul>
-                </p>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -127,7 +138,7 @@ const JobDetail = () => {
                 your details are up to date!
               </p>
 
-              {isApplied ? (
+              {isApplied(job._id) ? (
                 <div className="bg-green-50 p-3 rounded-md border border-green-200 text-success mb-3">
                   <strong>You have applied for this position!</strong>
                   <p className="text-sm mt-1">Status: Under Review</p>
@@ -137,7 +148,7 @@ const JobDetail = () => {
                   variant="primary"
                   size="lg"
                   fullWidth
-                  onClick={handleApply}
+                  onClick={(e) => handleApply(e, job._id)}
                 >
                   1-Click Apply Now
                 </Button>

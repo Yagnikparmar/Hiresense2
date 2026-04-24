@@ -10,9 +10,9 @@ import "./Jobs.css";
 const Jobs = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { jobsList, loading, appliedJobs } = useSelector((state) => state.jobs);
+  const { jobsList, loading } = useSelector((state) => state.jobs);
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-
+  const [appliedJobs, setAppliedJobs] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState({
     location: "",
@@ -45,7 +45,7 @@ const Jobs = () => {
   };
 
   const isApplied = (jobId) => {
-    return appliedJobs.some((app) => app.jobId === jobId);
+    return appliedJobs.some((app) => app.job === jobId);
   };
 
   // Simple local filter logic since we mock the backend

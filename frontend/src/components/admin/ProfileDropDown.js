@@ -9,15 +9,18 @@ const ProfileDropDown = ({ onClose }) => {
     onClose?.();
   };
 
+  
   const handleLogout = () => {
-    // remove auth data
+    const role = localStorage.getItem("role");
     localStorage.removeItem("token");
+    localStorage.removeItem("role");
 
-    // close dropdown
     onClose?.();
-
-    // redirect to admin login page
-    navigate("/admin-login");
+    if (role === "admin") {
+      navigate("/admin-login");
+    } else {
+      navigate("/login");
+    }
   };
 
   return (

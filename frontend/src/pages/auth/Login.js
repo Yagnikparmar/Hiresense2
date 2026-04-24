@@ -82,7 +82,7 @@ const Login = () => {
             </div>
             
             <div className="auth-options">
-              <Link to="/reset-password" className="auth-forgot-link">
+              <Link to="/forgot-password" className="auth-forgot-link">
                 Forgot password?
               </Link>
             </div>

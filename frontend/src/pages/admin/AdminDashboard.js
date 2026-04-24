@@ -1,14 +1,73 @@
 // Dashboard.jsx
-import React from 'react';
+
+import React, { useEffect, useState } from 'react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
-import './Dashboard.css';
+import './AdminDashboard.css';
+import { Bar } from "react-chartjs-2";
+import {
+  Chart as ChartJS,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+  Tooltip,
+  Legend
+} from "chart.js";
+
+ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
 const Dashboard = () => {
-  const jobsCount = 3;
-  const applicationsCount = 146;
-  const interviewsCount = 12;
+  const [stats, setStats] = useState(null);
 
-  return (
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        console.log(localStorage.getItem("token"));
+        
+        const res = await fetch("http://localhost:5000/api/dashboard/admin", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json();
+        console.log("Dashboard API:", data);
+
+        if (data.success) {
+          setStats(data.stats);
+        }
+
+      } catch (error) {
+        console.error("Dashboard error:", error);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
+const jobsCount = stats?.jobs || 0;
+const applicationsCount = stats?.applications || 0;
+const interviewsCount = stats?.interviews || 0; 
+
+if (!stats) {
+  return <p>Loading dashboard...</p>;
+}
+
+const chartData = {
+  labels: ["Users", "Jobs", "Applications"],
+  datasets: [
+    {
+      label: "Dashboard Stats",
+      data: [
+        stats?.users || 0,
+        stats?.jobs || 0,
+        stats?.applications || 0
+      ]
+    }
+  ]
+};
+
+return (
     <div className="admin-page container dashboard-container">
 
       {/* Header */}
@@ -53,7 +112,7 @@ const Dashboard = () => {
         <Card>
           <CardContent>
             <div className="chart-placeholder">
-              <p>[ Hiring funnel chart placeholder ]</p>
+              <Bar data={chartData} />
             </div>
           </CardContent>
         </Card>

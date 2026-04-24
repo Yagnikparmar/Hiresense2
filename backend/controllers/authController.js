@@ -2,6 +2,9 @@ import User from "../models/User.js";
 import crypto from "crypto";
 import { firebaseAuth } from "../config/firebase.js";
 import { generateToken } from "../utils/jwt.js";
+import { sendEmail } from "../utils/sendEmail.js";
+
+import nodemailer from 'nodemailer';
 
 const emailRegex = /^\S+@\S+\.\S+$/;
 const phoneRegex = /^[0-9]{10}$/;
@@ -101,11 +104,14 @@ export const login = async (req, res) => {
         message: "Email and password are required",
       });
     }
-
     const user = await User.findOne({ email: normalizedEmail }).select(
       "+password",
     );
 
+    
+    // console.log(user);
+    // console.log("Entered password:", password);
+    
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -146,73 +152,70 @@ export const login = async (req, res) => {
   }
 };
 
-export const forgotPassword = async (req, res) => {
-  try {
-    const { email } = req.body;
-    const normalizedEmail = String(email || "")
-      .trim()
-      .toLowerCase();
 
-    if (!normalizedEmail) {
-      return res.status(400).json({
+  export const forgotPassword = async (req, res) => {
+    try {
+      const { email } = req.body;
+      const normalizedEmail = String(email || "").trim().toLowerCase();
+
+      const user = await User.findOne({ email: normalizedEmail });
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: "User not found",
+        });
+      }
+
+      // 🔴 Handle Google users
+      if (user.googleId && !user.password) {
+        return res.status(400).json({
+          success: false,
+          message: "Use Google login",
+        });
+      }
+
+      const resetToken = user.getResetPasswordToken();
+      await user.save({ validateBeforeSave: false });
+
+      const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
+
+      const message = `
+        <h3>Password Reset Request</h3>
+        <p>Click below to reset your password:</p>
+        <a href="${resetUrl}" target="_blank">Reset Password</a>
+      `;
+
+      await sendEmail({
+        email: user.email,
+        subject: "Password Reset",
+        message,
+      });
+
+      res.json({
+        success: true,
+        message: "Reset link sent to email",
+      });
+
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
         success: false,
-        message: "Email is required",
+        message: "Email could not be sent",
       });
     }
-
-    if (!emailRegex.test(normalizedEmail)) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Please provide a valid email" });
-    }
-
-    const user = await User.findOne({ email: normalizedEmail });
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    const resetToken = user.getResetPasswordToken();
-    await user.save({ validateBeforeSave: false });
-
-    const resetUrl = `${process.env.CLIENT_URL || "http://localhost:3000"}/reset-password/${resetToken}`;
-
-    res.json({
-      success: true,
-      message: "Password reset link generated",
-      resetUrl,
-    });
-  } catch (error) {
-    console.error(`Forgot Password Error: ${error.message}`);
-    res.status(500).json({
-      success: false,
-      message: "Server error during password reset request",
-    });
-  }
-};
+  };
 
 export const resetPassword = async (req, res) => {
   try {
-    const { password } = req.body;
+    const { password, confirmPassword } = req.body;
     const resetToken = req.params.token;
 
-    if (!password) {
+    if (password !== confirmPassword) {
       return res.status(400).json({
         success: false,
-        message: "Password is required",
+        message: "Passwords do not match",
       });
-    }
-
-    if (String(password).length < 6) {
-      return res
-        .status(400)
-        .json({
-          success: false,
-          message: "Password must be at least 6 characters",
-        });
     }
 
     const resetPasswordToken = crypto
@@ -224,28 +227,29 @@ export const resetPassword = async (req, res) => {
       resetPasswordToken,
       resetPasswordExpire: { $gt: Date.now() },
     });
-
+    
     if (!user) {
       return res.status(400).json({
         success: false,
-        message: "Invalid or expired reset token",
+        message: "Invalid or expired token",
       });
     }
 
-    user.password = password;
+    user.password = password; // hashed in model
     user.resetPasswordToken = undefined;
     user.resetPasswordExpire = undefined;
+
     await user.save();
 
     res.json({
       success: true,
       message: "Password reset successful",
     });
+
   } catch (error) {
-    console.error(`Reset Password Error: ${error.message}`);
     res.status(500).json({
       success: false,
-      message: "Server error during password reset",
+      message: "Server error",
     });
   }
 };

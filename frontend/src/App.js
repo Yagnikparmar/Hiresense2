@@ -1,5 +1,10 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation
+} from "react-router-dom";
 import Navbar from "./components/Navbar";   // ✅ Add this
 
 import Home from "./pages/user/Home";
@@ -13,10 +18,10 @@ import AdminLogin from "./pages/auth/AdminLogin";
 import Signup from "./pages/auth/Signup";
 import ResetPassword from "./pages/auth/ResetPassword";
 import Profile from "./pages/user/Profile";
-import Dashboard from "./pages/user/Dashboard";
+import UserDashboard from "./pages/user/UserDashboard";
 import Applications from "./pages/user/Applications";
 import AdminLayout from "./layout/AdminLayout";
-import AdminDashboardPage from "./pages/admin/Dashboard";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminJobsPage from "./pages/admin/Jobs";
 import AdminResumesPage from "./pages/admin/Resumes";
 import AdminInterviewsPage from "./pages/admin/Interviews";
@@ -46,11 +51,19 @@ const AppLayout = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/admin-login" element={<AdminLogin />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/forgot-password" element={<ResetPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/profile" element={<Profile />} />
 
           {/* Dashboard & admin */}
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <UserDashboard />
+              </ProtectedRoute>
+            }
+          />         
           <Route path="/applications" element={<Applications />} />
           <Route
             path="/admin/*"
@@ -60,7 +73,7 @@ const AppLayout = () => {
               </ProtectedRoute>
             }
           >
-            <Route index element={<AdminDashboardPage />} />
+            <Route index element={<AdminDashboard />} />
             <Route path="jobs" element={<AdminJobsPage />} />
             <Route path="resumes" element={<AdminResumesPage />} />
             <Route path="interviews" element={<AdminInterviewsPage />} />
@@ -68,7 +81,7 @@ const AppLayout = () => {
           </Route>
 
           {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path="*" element={<div>Page Not Found</div>} />
         </Routes>
       </main>
 
@@ -77,10 +90,5 @@ const AppLayout = () => {
   );
 };
 
-const App = () => (
-  <Router>
-    <AppLayout />
-  </Router>
-);
-
+const App = () => <AppLayout />;
 export default App;
