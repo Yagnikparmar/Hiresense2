@@ -18,6 +18,7 @@ import AdminLogin from "./pages/auth/AdminLogin";
 import Signup from "./pages/auth/Signup";
 import ResetPassword from "./pages/auth/ResetPassword";
 import Profile from "./pages/user/Profile";
+import AdminProfile from "./pages/admin/AdminProfile";
 import UserDashboard from "./pages/user/UserDashboard";
 import Applications from "./pages/user/Applications";
 import AdminLayout from "./layout/AdminLayout";
@@ -66,7 +67,7 @@ const AppLayout = () => {
           />         
           <Route path="/applications" element={<Applications />} />
           <Route
-            path="/admin/*"
+            path="/admin"
             element={
               <ProtectedRoute requiredRole="admin">
                 <AdminLayout />
@@ -74,6 +75,7 @@ const AppLayout = () => {
             }
           >
             <Route index element={<AdminDashboard />} />
+            <Route path="profile" element={<AdminProfile />} /> {/* ✅ ADD */}
             <Route path="jobs" element={<AdminJobsPage />} />
             <Route path="resumes" element={<AdminResumesPage />} />
             <Route path="interviews" element={<AdminInterviewsPage />} />

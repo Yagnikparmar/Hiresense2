@@ -12,14 +12,16 @@ const ProfileDropDown = ({ onClose }) => {
   
   const handleLogout = () => {
     const role = localStorage.getItem("role");
+    console.log(`🚪 profile drop down Logging out user with role: ${role}`);
+
     localStorage.removeItem("token");
     localStorage.removeItem("role");
 
     onClose?.();
     if (role === "admin") {
-      navigate("/admin-login");
+      navigate("/admin-login", { replace: true });
     } else {
-      navigate("/login");
+      navigate("/login", { replace: true });
     }
   };
 

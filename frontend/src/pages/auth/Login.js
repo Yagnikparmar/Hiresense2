@@ -17,14 +17,8 @@ const Login = () => {
   useEffect(() => {
     dispatch(clearError());
     setGoogleError(null);
-    
-    if (isAuthenticated && user) {
-      const redirectUrl = user.profileCompleted ? '/jobs' : '/dashboard';
-      console.log(`🔐 Login successful! Redirecting to ${redirectUrl}`);
-      navigate(redirectUrl, { replace: true });
-    }
-  }, [isAuthenticated, user, navigate, dispatch]);
-
+  }, [dispatch]);
+  
   const handleChange = (e) => {
     const { id, value } = e.target;
     setFormData((prev) => ({ 
@@ -33,9 +27,20 @@ const Login = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    dispatch(loginUser(formData));
+
+    const res = await dispatch(loginUser(formData));
+
+    if (res.meta.requestStatus === "fulfilled") {
+      const role = res.payload.user.role;
+
+      if (role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/dashboard");
+      }
+    }
   };
 
   const handleGoogleLogin = (userData) => {

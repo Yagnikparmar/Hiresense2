@@ -22,6 +22,7 @@ export const registerUser = createAsyncThunk(
       }
       if (response.data.user) {
         localStorage.setItem("user", JSON.stringify(response.data.user));
+        localStorage.setItem("role", response.data.user.role);
       }
       return response.data;
     } catch (error) {
@@ -42,6 +43,7 @@ export const loginUser = createAsyncThunk(
       }
       if (response.data.user) {
         localStorage.setItem("user", JSON.stringify(response.data.user));
+        localStorage.setItem("role", response.data.user.role);
       }
       return response.data;
     } catch (error) {
@@ -60,6 +62,7 @@ export const googleLogin = createAsyncThunk(
       }
       if (response.data.user) {
         localStorage.setItem("user", JSON.stringify(response.data.user));
+        localStorage.setItem("role", response.data.user.role);
       }
       return response.data;
     } catch (error) {
@@ -85,6 +88,8 @@ const authSlice = createSlice({
     logout: (state) => {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
+      localStorage.removeItem("role"); // 🔥 IMPORTANT
+      console.log("User logged out, localStorage cleared");
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;

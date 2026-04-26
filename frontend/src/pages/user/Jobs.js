@@ -21,31 +21,60 @@ const Jobs = () => {
   });
 
   useEffect(() => {
-    // Only fetch if empty to avoid infinite loops for the mock
-    if (jobsList.length === 0) {
-      dispatch(fetchJobs(filters));
-    }
-  }, [dispatch, jobsList.length, filters]);
+  if (jobsList.length === 0) {
+    dispatch(fetchJobs({}));
+  }
+  }, [dispatch, jobsList.length]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const fetchApplied = async () => {
+      try {
+        const res = await fetch("http://localhost:5000/api/applications/me", {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+
+        const data = await res.json();
+        setAppliedJobs(data);
+
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchApplied();
+  }, [isAuthenticated]);
 
   const handleFilterChange = (e) => {
     const { id, value } = e.target;
-    setFilters((prev) => ({ ...prev, [id]: value }));
-  };
+    const newFilters = { ...filters, [id]: value };
 
-  const handleApply = (e, jobId) => {
+    setFilters(newFilters);
+    dispatch(fetchJobs(newFilters)); // ✅ send to backend
+  };
+  
+  const handleApply = async (e, jobId) => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (!isAuthenticated) {
-      navigate("/login");
-      return;
-    }
+    // if (!isAuthenticated) {
+    //   alert("Please login to apply");
+    //   return;
+    // }
+    const res = await dispatch(applyForJob(jobId));
 
-    dispatch(applyForJob(jobId));
+    if (res.meta.requestStatus === "fulfilled") {
+      setAppliedJobs((prev) => [...prev, res.payload]); // ✅ update instantly
+    }
   };
 
   const isApplied = (jobId) => {
-    return appliedJobs.some((app) => app.job === jobId);
+    return appliedJobs.some(
+      (app) => app.job?.toString() === jobId.toString()
+    );
   };
 
   // Simple local filter logic since we mock the backend

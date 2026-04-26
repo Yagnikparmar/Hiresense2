@@ -109,8 +109,8 @@ export const login = async (req, res) => {
     );
 
     
-    // console.log(user);
-    // console.log("Entered password:", password);
+    console.log(user);
+    console.log("Entered password:", password);
     
     if (!user) {
       return res.status(401).json({

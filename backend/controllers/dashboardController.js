@@ -4,10 +4,10 @@ import Application from "../models/Application.js";
 
 export const getUserDashboard = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user.id;    
+    console.log("User ID in Dashboard Controller:", userId);
+    const applications = await Application.find({ user: userId }).populate("job");
 
-    const applications = await Application.find({ user: userId })
-      .populate("job");
 
     res.json({
       success: true,

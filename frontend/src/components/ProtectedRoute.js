@@ -11,30 +11,30 @@ import { useSelector } from 'react-redux';
  * <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
  */
 const ProtectedRoute = ({ children, requiredRole = null }) => {
-  const { isAuthenticated, user } = useSelector((state) => state.auth);
   const token = localStorage.getItem('token');
+  const role = localStorage.getItem("role");
 
-  // Check if user is authenticated (both Redux state and localStorage token)
-  const isUserAuthenticated = isAuthenticated && token;
+  const isUserAuthenticated = !!token;
+  console.log(`🔒 ProtectedRoute check: token=${!!token}, role=${role}, requiredRole=${requiredRole}`);
 
-  // If not authenticated, redirect to login
   if (!isUserAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return (
+      <Navigate 
+        to={role === "admin" ? "/admin-login" : "/login"} 
+        replace 
+      />
+    );
   }
 
-  // If role is required, check if user has that role
-  if (requiredRole && user?.role !== requiredRole) {
-    // Only log in development to avoid noisy browser console output
-    if (process.env.NODE_ENV === 'development') {
-      console.warn(`ProtectedRoute: User role '${user?.role}' cannot access '${requiredRole}' route.`);
-    }
-
-    const redirectPath = user?.role === 'admin' ? '/dashboard' : '/jobs';
-    return <Navigate to={redirectPath} replace />;
+  if (requiredRole && role !== requiredRole) {
+    return (
+      <Navigate 
+        to={role === "admin" ? "/admin" : "/jobs"} 
+        replace 
+      />
+    );
   }
 
-  // User is authenticated, render the component
   return children;
 };
-
 export default ProtectedRoute;

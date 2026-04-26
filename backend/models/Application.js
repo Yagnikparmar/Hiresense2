@@ -8,7 +8,7 @@ const applicationSchema = new mongoose.Schema({
   job: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Job"
-  },
+    },
   status: {
     type: String,
     enum: ["applied", "reviewed", "selected", "rejected"],

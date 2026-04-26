@@ -15,25 +15,25 @@ const AdminLogin = () => {
   const navigate = useNavigate();
   const { loading, error, isAuthenticated, user } = useSelector((state) => state.auth);
 
-  useEffect(() => {
-    dispatch(clearError());
-    setAdminError(null);
-    setGoogleError(null);
+  // useEffect(() => {
+  //   dispatch(clearError());
+  //   setAdminError(null);
+  //   setGoogleError(null);
     
-    if (isAuthenticated && user) {
-      // Check if user has admin role
-      if (user?.role === 'admin') {
-        console.log('🔐 Admin login successful! Redirecting to admin dashboard');
-        navigate('/admin', { replace: true });
-      } else {
-        // If user is authenticated but not admin, show error
-        setAdminError('You do not have admin access. Please use an admin account.');
-        // Optionally logout the user
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-      }
-    }
-  }, [isAuthenticated, user, navigate, dispatch]);
+  //   if (isAuthenticated && user) {
+  //     // Check if user has admin role
+  //     if (user?.role === 'admin') {
+  //       console.log('🔐 Admin login successful! Redirecting to admin dashboard');
+  //       navigate('/admin', { replace: true });
+  //     } else {
+  //       // If user is authenticated but not admin, show error
+  //       setAdminError('You do not have admin access. Please use an admin account.');
+  //       // Optionally logout the user
+  //       localStorage.removeItem('token');
+  //       localStorage.removeItem('user');
+  //     }
+  //   }
+  // }, [isAuthenticated, user, navigate, dispatch]);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -42,12 +42,22 @@ const AdminLogin = () => {
       [id]: value 
     }));
   };
-
-  const handleSubmit = (e) => {
+    
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    dispatch(loginUser(formData));
-  };
 
+    const res = await dispatch(loginUser(formData));
+
+    if (res.meta.requestStatus === "fulfilled") {
+      const role = res.payload.user.role;
+
+      if (role === "admin") {
+        navigate("/admin", { replace: true });
+      } else {
+        setAdminError("You do not have admin access.");
+      }
+    }
+  };
   const handleGoogleLogin = (userData) => {
     dispatch(googleLogin({ ...userData, adminLogin: true }));
   };

@@ -1,32 +1,63 @@
-import React from 'react';
-import { useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import './UserDashboard.css';
+import { useSelector } from "react-redux";
 
 const Dashboard = () => {
+  
   const { user } = useSelector((state) => state.auth);
-  const { appliedJobs, jobsList } = useSelector((state) => state.jobs);
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
-  const userApplications = appliedJobs.map(app => {
-    const jobData = jobsList.find(j => j.id === app.jobId) || {};
-    return {
-      ...app,
-      title: jobData.title || 'Unknown Job',
-      company: jobData.company || 'Unknown Company',
-      date: new Date().toLocaleDateString(),
-      status: app.status || 'Applied'
+  // const applied = applications.filter(a => a.status === "applied").length;
+  const applied = (applications || []).filter(a => a.status === "applied").length;
+  const underReview = (applications || []).filter(a => a.status === "reviewed").length;
+  const selected = (applications || []).filter(a => a.status === "selected").length;  
+  const rejected = (applications || []).filter(a => a.status === "rejected").length;  
+
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const res = await fetch("http://localhost:5000/api/dashboard", {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+
+        const data = await res.json();
+        setApplications(data.applications);
+
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
     };
-  });
 
+    fetchDashboard();
+  }, []);
+
+  if (loading) return <div>Loading...</div>;
+
+  // Replace your current userApplications definition with this:
+  const userApplications = (applications || []).map(app => ({
+    _id: app._id,
+    jobId: app.job?._id,
+    title: app.job?.title,
+    company: app.job?.company,
+    status: app.status?.toLowerCase(),
+    date: app.createdAt ? new Date(app.createdAt).toLocaleDateString() : 'N/A',
+  }));
+    
   const getStatusBadge = (status) => {
     switch (status) {
-      case 'Applied': return <span className="status-badge bg-blue">Applied</span>;
-      case 'Under Review': return <span className="status-badge bg-orange">Under Review</span>;
-      case 'Shortlisted': return <span className="status-badge bg-green">Shortlisted</span>;
-      case 'Interview': return <span className="status-badge bg-purple">Interview</span>;
-      case 'Rejected': return <span className="status-badge bg-red">Rejected</span>;
+      case 'applied': return <span className="status-badge bg-blue">Applied</span>;
+      case 'reviewed': return <span className="status-badge bg-orange">Under Review</span>;
+      case 'selected': return <span className="status-badge bg-green">Selected</span>;
+      case 'rejected': return <span className="status-badge bg-red">Rejected</span>;
       default: return <span className="status-badge bg-gray">Unknown</span>;
     }
   };
@@ -45,14 +76,14 @@ const Dashboard = () => {
           </p>
         </div>
 
-        <div className="mt-3 md:mt-0 flex gap-2">
+        {/* <div className="mt-3 md:mt-0 flex gap-2">
           <Link to="/profile">
             <Button variant="outline">Edit Profile</Button>
           </Link>
           <Link to="/jobs">
             <Button variant="primary">Find Jobs</Button>
           </Link>
-        </div>
+        </div> */}
       </div>
 
       {/* STATS */}
@@ -61,7 +92,7 @@ const Dashboard = () => {
         <Card>
           <CardContent className="p-4 text-center">
             <h3 className="text-2xl font-bold text-primary">
-              {userApplications.length}
+              {applied}
             </h3>
             <p className="text-sm text-muted mt-1">Total Applications</p>
           </CardContent>
@@ -69,22 +100,22 @@ const Dashboard = () => {
 
         <Card>
           <CardContent className="p-4 text-center">
-            <h3 className="text-2xl font-bold text-orange-500">1</h3>
+            <h3 className="text-2xl font-bold text-orange-500">{underReview}</h3>
             <p className="text-sm text-muted mt-1">Under Review</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-4 text-center">
-            <h3 className="text-2xl font-bold text-green-600">0</h3>
+            <h3 className="text-2xl font-bold text-green-600">{selected}</h3>
             <p className="text-sm text-muted mt-1">Shortlisted</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-4 text-center">
-            <h3 className="text-2xl font-bold text-purple-600">0</h3>
-            <p className="text-sm text-muted mt-1">Interviews</p>
+            <h3 className="text-2xl font-bold text-purple-600">{rejected}</h3>
+            <p className="text-sm text-muted mt-1">Rejected</p>
           </CardContent>
         </Card>
 
@@ -119,23 +150,23 @@ const Dashboard = () => {
 
                   {userApplications.map((app, index) => (
                     <div
-                      key={index}
-                      className="flex justify-between items-center p-3 border rounded-lg hover:bg-gray-50"
+                      key={app._id}
+                      onClick={() => navigate(`/jobs/${app.jobId}`)}
+                      className="flex justify-between items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-all"
                     >
-
                       {/* LEFT */}
                       <div>
-                        <h4 className="font-semibold">{app.title}</h4>
+                        <h4 className="font-semibold text-primary">{app.title || "Position Title"}</h4>
                         <p className="text-sm text-muted">
-                          {app.company} • {app.date}
+                          {app.company || "Company Name"} • {app.date}
                         </p>
                       </div>
 
                       {/* RIGHT */}
-                      <div>
+                      <div className="flex items-center gap-2">
                         {getStatusBadge(app.status)}
+                        <span className="text-gray-400">→</span>
                       </div>
-
                     </div>
                   ))}
 

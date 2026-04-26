@@ -15,9 +15,16 @@ const Navbar = () => {
   const isActive = (path) => location.pathname === path ? 'active' : '';
 
   const handleLogout = () => {
+    const role = localStorage.getItem("role");
+    console.log(`🚪 Logging out user with role: ${role}`);
     dispatch(logout());
     setIsMobileMenuOpen(false);
-    navigate('/login');
+
+    if (role === "admin") {
+      navigate("/admin-login", { replace: true });
+    } else {
+      navigate("/login", { replace: true });
+    }
   };
 
   return (
@@ -46,6 +53,7 @@ const Navbar = () => {
                 Dashboard
               </Link>
               <Button variant="outline" size="sm" onClick={handleLogout}>Log out</Button>
+              <Button variant="outline" size="sm" onClick={() => navigate('/profile')}>Profile</Button>
             </div>
           ) : (
             <div className="flex gap-1">
