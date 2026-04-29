@@ -9,6 +9,9 @@ import "./Profile.css";
 const Profile = () => {
   const { user } = useSelector((state) => state.auth);
   const [activeTab, setActiveTab] = useState("personal");
+  const [resumeFile, setResumeFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [resumes, setResumes] = useState([]);
 
   const [formData, setFormData] = useState({
     name: user?.name || "",
@@ -24,6 +27,60 @@ const Profile = () => {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
+  
+  const handleResumeUpload = async () => {
+  if (!resumeFile) {
+    alert("Please select a file");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("resume", resumeFile);
+
+  try {
+    setUploading(true);
+
+    const res = await axios.post("/resume/upload", formData);
+    setResumes(res.data.resumes); 
+    setMessage(res.data.message || "Resume uploaded!");
+
+  } catch (error) {
+    setMessage(error.response?.data?.message || "Upload failed");
+  } finally {
+    setUploading(false);
+    setResumeFile(null);
+  }
+};
+
+const handleDeleteResume = async (index) => {
+  try {
+    const res = await axios.delete(`/resume/${index}`);
+    setResumes(res.data.resumes); // update UI
+  } catch (error) {
+    alert("Failed to delete resume");
+  }
+};
+
+// const handleSetDefault = async (index) => {
+//   try {
+//     await axios.put(`/resume/default/${index}`);
+//     alert("Default resume set!");
+//   } catch (error) {
+//     alert("Failed to set default resume");
+//   }
+// };
+
+const handleUpdateResume = async (e, index) => {
+  const file = e.target.files[0];
+
+  const formData = new FormData();
+  formData.append("resume", file);
+
+  await axios.put(`/resume/update/${index}`, formData);
+  const { data } = await axios.get("/profile/me");
+  setResumes(data.user.resumes);
+  alert("Resume updated!");
+};
   useEffect(() => {
     const loadProfile = async () => {
       try {
@@ -41,6 +98,7 @@ const Profile = () => {
               ? data.user.skills.join(", ")
               : data.user.skills || "",
           });
+          setResumes(data.user.resumes || []); 
         }
       } catch (error) {
         setMessage(error.response?.data?.message || "Failed to load profile");
@@ -117,7 +175,7 @@ const Profile = () => {
                 className={`profile-nav-item ${activeTab === "resume" ? "active" : ""}`}
                 onClick={() => setActiveTab("resume")}
               >
-                Generated Resume
+                Resume
               </Button>
             </div>
           </Card>
@@ -228,23 +286,117 @@ const Profile = () => {
                 )}
 
                 {activeTab === "resume" && (
-                  <div className="animation-fade-in text-center py-4">
-                    <div style={{ fontSize: "3rem", margin: "1rem 0" }}>📄</div>
-                    <h3>Resume Data Extracted</h3>
-                    <p className="text-muted mb-4">
-                      No resume uploaded yet. Visit the Resume Tool to upload a
-                      PDF or DOCX file, and let our AI automatically pull your
-                      skills and experience here!
-                    </p>
-                    <Button
-                      variant="outline"
-                      onClick={() => (window.location.href = "/resume-upload")}
-                    >
-                      Go to Resume Tool
-                    </Button>
+                  <div className="animation-fade-in">
+
+                    {/* 🔹 UPLOAD SECTION */}
+                    <Card className="mb-4">
+                      <CardHeader>Upload Resume</CardHeader>
+                      <CardContent>
+
+                        <label className="btn btn-outline btn-sm w-full">
+                          Choose Resume
+                          <input
+                            type="file"
+                            accept=".pdf,.docx"
+                            hidden
+                            onChange={(e) => setResumeFile(e.target.files[0])}
+                          />
+                        </label>
+
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          fullWidth
+                          onClick={handleResumeUpload}
+                          disabled={uploading}
+                          className="mt-2"
+                        >
+                          {uploading ? "Uploading..." : "Upload Resume"}
+                        </Button>
+
+                        {/* 🔹 Uploaded resumes list */}
+                        {resumes?.length > 0 ? (
+                          resumes.map((file, index) => (
+                            <div
+                              key={index}
+                              className="flex justify-between items-center mb-2 p-2 border rounded"
+                            >
+                              {/* File name */}
+                            <span>
+                              {file.includes("-")
+                                ? file.split("-").slice(1).join("-")
+                                : file}
+                            </span>
+
+                              <div className="flex gap-2">
+
+                                {/* View */}
+                                <a
+                                  href={`http://localhost:5000/uploads/${file}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-sm"
+                                >
+                                  View
+                                </a>
+
+                                {/* Replace */}
+                                <label className="btn btn-outline btn-sm">
+                                  Replace
+                                  <input
+                                    type="file"
+                                    hidden
+                                    onChange={(e) => handleUpdateResume(e, index)}
+                                  />
+                                </label>
+
+                                {/* Delete */}
+                                <button
+                                  className="btn btn-danger btn-sm"
+                                  onClick={() => handleDeleteResume(index)}
+                                >
+                                  Delete
+                                </button>
+
+                                {/* Default */}
+                                {/* <button
+                                  className="btn btn-warning btn-sm"
+                                  onClick={() => handleSetDefault(index)}
+                                >
+                                  ⭐
+                                </button> */}
+
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-muted mt-2">No resumes uploaded yet</p>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    {/* 🔹 AI SECTION */}
+                    <Card>
+                      <CardHeader>AI Resume Tool</CardHeader>
+                      <CardContent className="text-center">
+                        <div style={{ fontSize: "2.5rem", margin: "1rem 0" }}>🤖</div>
+
+                        <p className="text-muted mb-3">
+                          Upload your resume and let AI automatically extract skills,
+                          experience, and education.
+                        </p>
+
+                        <Button
+                          variant="outline"
+                          onClick={() => (window.location.href = "/resume-upload")}
+                        >
+                          Go to AI Resume Tool
+                        </Button>
+                      </CardContent>
+                    </Card>
+
                   </div>
                 )}
-
                 {activeTab !== "resume" && (
                   <div className="mt-4 text-right">
                     <Button type="submit" variant="primary" disabled={saving}>

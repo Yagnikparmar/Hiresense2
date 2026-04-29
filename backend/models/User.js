@@ -83,6 +83,16 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
+    resumes: {
+      type: [String],
+      default: []
+    },
+    
+    defaultResumeIndex: {
+      type: Number,
+      default: 0
+    },
+
     skills: {
       type: [String],
       default: [],

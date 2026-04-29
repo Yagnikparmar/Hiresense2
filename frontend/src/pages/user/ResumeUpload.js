@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import './ResumeUpload.css';
+import axios from "../../utils/axios";
+
 
 const ResumeUpload = () => {
   const [dragActive, setDragActive] = useState(false);
@@ -9,6 +11,23 @@ const ResumeUpload = () => {
   const [parsing, setParsing] = useState(false);
   const [results, setResults] = useState(null);
 
+  const handleUpload = async () => {
+    if (!file) {
+      alert("Please select a file");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("resume", file);
+
+    try {
+      await axios.post("/resume/upload", formData);
+      alert("Resume uploaded successfully!");
+    } catch {
+      alert("Upload failed");
+    }
+  };
+  
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -96,6 +115,7 @@ const ResumeUpload = () => {
                     Browse Files
                   </label>
                 </div>
+
               </form>
             ) : (
               <div className="file-status text-center py-4">

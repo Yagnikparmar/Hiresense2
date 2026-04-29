@@ -53,12 +53,14 @@ const Jobs = () => {
         title: newJob.title,
         salary: newJob.salary,
         experience: newJob.experience,
+        location: newJob.location,
       });
 
       setNewJob({
         title: "",
         salary: "",
         experience: "",
+        location: "",
       });
 
       fetchJobs();
@@ -106,6 +108,13 @@ const Jobs = () => {
                 }
               />
 
+              <Input
+                placeholder="Location"
+                value={newJob.location}
+                onChange={(e) =>
+                  setNewJob({ ...newJob, location: e.target.value })
+                }
+              />
               <Input
                 placeholder="Experience Level"
                 value={newJob.experience}

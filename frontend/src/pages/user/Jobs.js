@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
-import { fetchJobs, applyForJob } from "../../redux/slices/jobsSlice";
+import { Link } from "react-router-dom";
+import { fetchJobs, applyForJob, fetchLocations} from "../../redux/slices/jobsSlice";
 import { Card, CardContent } from "../../components/common/Card";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
@@ -9,9 +9,7 @@ import "./Jobs.css";
 
 const Jobs = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { jobsList, loading } = useSelector((state) => state.jobs);
-  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const { jobsList, loading, locations } = useSelector((state) => state.jobs);  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
   const [appliedJobs, setAppliedJobs] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState({
@@ -20,6 +18,21 @@ const Jobs = () => {
     salary: "",
   });
 
+  useEffect(() => {
+    const delay = setTimeout(() => {
+      dispatch(fetchJobs({
+        ...filters,
+        search: searchTerm
+      }));
+    }, 500);
+
+    return () => clearTimeout(delay);
+  }, [searchTerm, filters, dispatch]); 
+  
+  useEffect(() => {
+    dispatch(fetchLocations());
+  }, [dispatch]);
+  
   useEffect(() => {
   if (jobsList.length === 0) {
     dispatch(fetchJobs({}));
@@ -50,20 +63,19 @@ const Jobs = () => {
 
   const handleFilterChange = (e) => {
     const { id, value } = e.target;
-    const newFilters = { ...filters, [id]: value };
 
-    setFilters(newFilters);
-    dispatch(fetchJobs(newFilters)); // ✅ send to backend
+    const newFilters = { ...filters, [id]: value };
+    setFilters(newFilters); // ✅ only update state
   };
   
   const handleApply = async (e, jobId) => {
     e.preventDefault();
     e.stopPropagation();
 
-    // if (!isAuthenticated) {
-    //   alert("Please login to apply");
-    //   return;
-    // }
+    if (!isAuthenticated) {
+      alert("Please login to apply");
+      return;
+    }
     const res = await dispatch(applyForJob(jobId));
 
     if (res.meta.requestStatus === "fulfilled") {
@@ -76,21 +88,6 @@ const Jobs = () => {
       (app) => app.job?.toString() === jobId.toString()
     );
   };
-
-  // Simple local filter logic since we mock the backend
-  const filteredJobs = jobsList.filter((job) => {
-    const matchSearch =
-      job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      job.company.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchLoc = filters.location
-      ? job.location.toLowerCase().includes(filters.location.toLowerCase())
-      : true;
-    const matchExp = filters.experience
-      ? job.experience.toLowerCase().includes(filters.experience.toLowerCase())
-      : true;
-
-    return matchSearch && matchLoc && matchExp;
-  });
 
   return (
     <div className="jobs-page container py-8">
@@ -113,7 +110,10 @@ const Jobs = () => {
                   id="search"
                   placeholder="Job Title or Company"
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setSearchTerm(value); 
+                  }}
                 />
               </div>
 
@@ -126,9 +126,12 @@ const Jobs = () => {
                   onChange={handleFilterChange}
                 >
                   <option value="">All Locations</option>
-                  <option value="Remote">Remote</option>
-                  <option value="New York">New York</option>
-                  <option value="San Francisco">San Francisco</option>
+
+                  {locations.map((loc, index) => (
+                    <option key={index} value={loc}>
+                      {loc}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -173,7 +176,7 @@ const Jobs = () => {
               <div className="loader-spinner"></div>
               <p>Loading jobs...</p>
             </div>
-          ) : filteredJobs.length === 0 ? (
+          ) : jobsList.length === 0 ? (
             <div className="text-center py-4 bg-white rounded-lg shadow-sm border p-4">
               <h3 className="text-muted">No jobs found</h3>
               <p>Try adjusting your search criteria</p>
@@ -181,11 +184,11 @@ const Jobs = () => {
           ) : (
             <div className="flex flex-col gap-3">
               <div className="jobs-count text-sm text-muted mb-2">
-                Showing {filteredJobs.length}{" "}
-                {filteredJobs.length === 1 ? "job" : "jobs"}
+                Showing {jobsList.length}{" "}
+                {jobsList.length === 1 ? "job" : "jobs"}
               </div>
 
-              {filteredJobs.map((job) => (
+              {jobsList.map((job) => (
                 <Link
                   to={`/jobs/${job._id || job.id}`}
                   key={job._id || job.id}

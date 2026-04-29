@@ -16,6 +16,7 @@ const jobSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "",
+      index: true
     },
     salary: {
       type: String,

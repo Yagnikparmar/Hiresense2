@@ -6,6 +6,9 @@ import initializeFirebaseAdmin from "./config/firebase.js";
 import routes from "./routes/index.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
+import jobRoutes from "./routes/jobRoutes.js";
+import contactRoutes from "./routes/contactRoutes.js";
+import resumeRoutes from "./routes/resumeRoutes.js";
 
 dotenv.config();
 
@@ -31,6 +34,11 @@ app.get("/", (req, res) => {
 
 app.use("/api", applicationRoutes);
 app.use("/api", routes);
+app.use("/api", jobRoutes);
+app.use("/api", contactRoutes);
+app.use("/api", resumeRoutes);
+
+app.use("/uploads", express.static("uploads"));
 
 app.use((err, req, res, next) => {
   const statusCode = err.statusCode || 500;

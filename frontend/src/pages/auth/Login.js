@@ -5,6 +5,7 @@ import { loginUser, googleLogin, clearError } from '../../redux/slices/authSlice
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import GoogleLoginButton from '../../components/GoogleLoginButton';
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import './Auth.css';
 
 const Login = () => {
@@ -13,6 +14,7 @@ const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { loading, error, isAuthenticated, user } = useSelector((state) => state.auth);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     dispatch(clearError());
@@ -43,9 +45,14 @@ const Login = () => {
     }
   };
 
-  const handleGoogleLogin = (userData) => {
-    dispatch(googleLogin(userData));
+  const handleGoogleLogin = async (userData) => {
+    const result = await dispatch(googleLogin(userData));
+    
+    if (googleLogin.fulfilled.match(result)) {
+      navigate("/dashboard"); // ✅ correct place
+    }
   };
+
 
   const handleGoogleError = (error) => {
     console.error('Google login error:', error);
@@ -75,15 +82,27 @@ const Login = () => {
               />
             </div>
             
-            <div className="auth-form-group">
+            <div style={{ position: "relative" }}>
               <Input
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 label="Password"
                 value={formData.password}
                 onChange={handleChange}
                 required
               />
+
+              <span
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: "absolute",
+                  right: "10px",
+                  top: "38px",
+                  cursor: "pointer"
+                }}
+              >
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </span>
             </div>
             
             <div className="auth-options">

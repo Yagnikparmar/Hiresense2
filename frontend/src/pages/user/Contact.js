@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
+import axios from "../../utils/axios";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -18,15 +19,26 @@ const Contact = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert("Your message has been sent successfully!");
-    setFormData({
-      fullName: "",
-      email: "",
-      subject: "",
-      message: ""
-    });
+
+    try {
+      const res = await axios.post("/contact", formData);
+
+      if (res.data.success) {
+        alert("Message sent successfully!");
+
+        setFormData({
+          fullName: "",
+          email: "",
+          subject: "",
+          message: ""
+        });
+      }
+    } catch (error) {
+      alert(error.response?.data?.message || "Something went wrong");
+    }
   };
 
   return (

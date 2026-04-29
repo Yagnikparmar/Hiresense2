@@ -3,8 +3,14 @@ import Job from "../models/Job.js";
 export const listJobs = async (req, res) => {
   try {
     const { location, experience, search } = req.query;
-
     const query = { status: "Active" };
+    
+    if (search) {
+      query.$or = [
+        { title: { $regex: "java", $options: "i" } },
+        { company: { $regex: String(search), $options: "i" } },
+      ];
+    }
 
     if (location) {
       query.location = { $regex: String(location), $options: "i" };
@@ -14,12 +20,7 @@ export const listJobs = async (req, res) => {
       query.experience = { $regex: String(experience), $options: "i" };
     }
 
-    if (search) {
-      query.$or = [
-        { title: { $regex: String(search), $options: "i" } },
-        { company: { $regex: String(search), $options: "i" } },
-      ];
-    }
+    console.log("FINAL QUERY:", query); 
 
     const jobs = await Job.find(query).sort({ createdAt: -1 });
 
@@ -93,5 +94,19 @@ export const toggleJobStatus = async (req, res) => {
     return res
       .status(500)
       .json({ success: false, message: "Failed to update job status" });
+  }
+};
+
+export const getLocations = async (req, res) => {
+  try {
+    let locations = await Job.distinct("location");
+
+    locations = locations.filter(
+      (loc) => loc && loc.trim() !== ""
+    );
+
+    res.json(locations);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };

@@ -63,9 +63,20 @@ export const fetchAppliedJobs = createAsyncThunk(
   }
 );
 
+export const fetchLocations = createAsyncThunk(
+  "jobs/fetchLocations",
+  async () => {
+    const res = await axios.get("/locations");
+    // console.log("API RESPONSE:"); // 🔍 debug
+
+    return res.data;
+  }
+);
+
 const initialState = {
   jobsList: [],
   appliedJobs: [],
+  locations: [],
   loading: false,
   error: null,
 };
@@ -100,6 +111,9 @@ const jobsSlice = createSlice({
       })
       .addCase(fetchAppliedJobs.fulfilled, (state, action) => {
         state.appliedJobs = action.payload;
+      })
+      .addCase(fetchLocations.fulfilled, (state, action) => {
+        state.locations = action.payload;
       })
       .addCase(applyForJob.fulfilled, (state, action) => {
         state.loading = false;

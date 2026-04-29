@@ -4,13 +4,13 @@ import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getAnalytics } from "firebase/analytics";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCrWkgSpG8bAwe5poIcE1UxLeXeOi8j79s",
-  authDomain: "hiresense-45834.firebaseapp.com",
-  projectId: "hiresense-45834",
-  storageBucket: "hiresense-45834.firebasestorage.app",
-  messagingSenderId: "1030925454937",
-  appId: "1:1030925454937:web:6d8774d71ce11bb102eb48",
-  measurementId: "G-BHK0RZMLCP",
+  apiKey: "AIzaSyBvW75ub8QlcBb4zwQS3amCMCNuy0wlAe4",
+  authDomain: "hiresense3.firebaseapp.com",
+  projectId: "hiresense3",
+  storageBucket: "hiresense3.firebasestorage.app",
+  messagingSenderId: "915673752993",
+  appId: "1:915673752993:web:6236b86d9bd0333394d7e0",
+  measurementId: "G-N215KJ8Q8Y"
 };
 
 // Check if config is complete
