@@ -1,5 +1,5 @@
 import express from "express";
-import { uploadResume, updateResume, deleteResume, setDefaultResume} from "../controllers/resumeController.js";
+import { uploadResume, updateResume, deleteResume } from "../controllers/resumeController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { upload } from "../middleware/uploadMiddleware.js";
 
